@@ -3,6 +3,32 @@
 "using" @keyword.import
 "struct" @keyword.type
 "native" @keyword.modifier
+"if" @keyword.conditional
+"else" @keyword.conditional
+"match" @keyword.conditional
+"while" @keyword.repeat
+"val" @keyword
+"return" @keyword.return
+"pass" @keyword.return
+"continue" @keyword.return
+"break" @keyword.return
+"throw" @keyword.exception
+
+"(" @punctuation.bracket
+")" @punctuation.bracket
+"[" @punctuation.bracket
+"]" @punctuation.bracket
+"{" @punctuation.bracket
+"}" @punctuation.bracket
+"?" @punctuation.delimiter
+"->" @punctuation.delimiter
+"=>" @punctuation.delimiter
+"." @punctuation.delimiter
+":" @punctuation.delimiter
+"," @punctuation.delimiter
+";" @punctuation.delimiter
+
+"=" @operator
 
 (type_path) @type
 
@@ -22,17 +48,11 @@
 (annotation (ident) @attribute)
 (annotation_arg) @variable
 
-(comment) @comment
+(match_pattern (ident) @variable.parameter)
+(match_pattern "?" @variable.parameter.builtin)
 
-"(" @punctuation.bracket
-")" @punctuation.bracket
-"[" @punctuation.bracket
-"]" @punctuation.bracket
-"{" @punctuation.bracket
-"}" @punctuation.bracket
-"?" @punctuation.delimiter
-"->" @punctuation.delimiter
-"." @punctuation.delimiter
-":" @punctuation.delimiter
-"," @punctuation.delimiter
-";" @punctuation.delimiter
+(val_declaration (ident) @variable)
+
+(expr_variable) @variable
+
+(comment) @comment

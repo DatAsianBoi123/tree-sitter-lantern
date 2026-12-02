@@ -20,6 +20,8 @@ export default grammar({
   supertypes: $ => [
     $._item,
     $._type,
+    $._stmt,
+    $._expr,
   ],
 
   rules: {
@@ -31,6 +33,31 @@ export default grammar({
       $.item_struct,
       $.item_native_fun,
       $.item_native_type,
+    ),
+
+    _stmt: $ => choice(
+      $._item,
+      $.if_stmt,
+      $.match_stmt,
+      $.while_stmt,
+      $.val_declaration,
+      $.return_stmt,
+      $.pass_stmt,
+      $.continue_stmt,
+      $.break_stmt,
+      $.expr_stmt,
+      $.throw_stmt,
+    ),
+
+    expr_stmt: $ => seq(
+      $._expr,
+      ';',
+    ),
+
+    _expr: $ => choice(
+      $.expr_block,
+      alias($.ident, $.expr_variable),
+      // TODO: expressions
     ),
 
     item_fun: $ => seq(
@@ -139,9 +166,94 @@ export default grammar({
       ';',
     ),
 
+    if_stmt: $ => seq(
+      'if',
+      '(',
+      $._expr,
+      ')',
+      $.expr_block,
+      optional(choice($.else_if_branch, $.else_branch)),
+    ),
+
+    else_if_branch: $ => seq(
+      'else',
+      $.if_stmt,
+    ),
+
+    else_branch: $ => seq(
+      'else',
+      $.expr_block,
+    ),
+
+    match_stmt: $ => seq(
+      'match',
+      '(',
+      $._expr,
+      ')',
+      '{',
+      repeat($.match_arm),
+      '}',
+    ),
+
+    match_arm: $ => seq(
+      $.match_pattern,
+      '=>',
+      $.expr_block,
+    ),
+
+    match_pattern: $ => choice(
+      $.ident,
+      '?',
+    ),
+
+    while_stmt: $ => seq(
+      'while',
+      '(',
+      $._expr,
+      ')',
+      $.expr_block,
+    ),
+
+    val_declaration: $ => seq(
+      'val',
+      $.ident,
+      optional(seq(':', $._type)),
+      '=',
+      $._expr,
+      ';',
+    ),
+
+    return_stmt: $ => seq(
+      'return',
+      optional($._expr),
+      ';',
+    ),
+
+    pass_stmt: $ => seq(
+      'pass',
+      optional($._expr),
+      ';',
+    ),
+
+    continue_stmt: $ => seq(
+      'continue',
+      ';',
+    ),
+
+    break_stmt: $ => seq(
+      'break',
+      ';',
+    ),
+
+    throw_stmt: $ => seq(
+      'throw',
+      $._expr,
+      ';',
+    ),
+
     expr_block: $ => seq(
       '{',
-      // TODO: expressions
+      repeat($._stmt),
       '}',
     ),
 
