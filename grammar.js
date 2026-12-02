@@ -23,14 +23,18 @@ export default grammar({
   ],
 
   rules: {
-    source_file: $ => choice($._item),
+    source_file: $ => repeat($._item),
 
     _item: $ => choice(
       $.item_fun,
+      $.item_using,
+      $.item_struct,
+      $.item_native_fun,
+      $.item_native_type,
     ),
 
     item_fun: $ => seq(
-      optional('pub'),
+      optional($.visibility),
       'fun',
       $.fun_sig,
       $.expr_block,
@@ -60,6 +64,81 @@ export default grammar({
       $.ident,
     ),
 
+    item_using: $ => seq(
+      'using',
+      $.path,
+      optional($.using_items),
+      ';',
+    ),
+
+    using_items: $ => seq(
+      '{',
+      sepBy(',', $.import_item),
+      optional(','),
+      '}',
+    ),
+
+    import_item: $ => choice(
+      alias($.ident, $.import_name),
+      $.import_glob,
+      $.import_associated,
+    ),
+
+    import_glob: $ => seq(
+      $.ident,
+      '*',
+    ),
+
+    import_associated: $ => seq(
+      $._type,
+      '.',
+      $.ident,
+    ),
+
+    item_struct: $ => seq(
+      repeat($.annotation),
+      optional($.visibility),
+      'struct',
+      $.ident,
+      '{',
+      sepBy(',', $.struct_field),
+      optional(','),
+      '}',
+    ),
+
+    struct_field: $ => seq(
+      optional($.visibility),
+      $.ident,
+      ':',
+      $._type,
+    ),
+
+    annotation: $ => seq(
+      '@',
+      $.ident,
+      optional(seq(
+        '(',
+        sepBy(',', alias($.ident, $.annotation_arg)),
+        optional(','),
+        ')',
+      )),
+    ),
+
+    item_native_fun: $ => seq(
+      optional($.visibility),
+      'native',
+      'fun',
+      $.fun_sig,
+      ';',
+    ),
+
+    item_native_type: $ => seq(
+      optional($.visibility),
+      'native',
+      $.ident,
+      ';',
+    ),
+
     expr_block: $ => seq(
       '{',
       // TODO: expressions
@@ -70,7 +149,7 @@ export default grammar({
       $.type_optional,
       $.type_array,
       $.type_fun,
-      $.path,
+      alias($.path, $.type_path),
     ),
 
     type_optional: $ => seq('?', $._type),
@@ -85,9 +164,11 @@ export default grammar({
       optional(seq('->', $._type)),
     ),
 
+    visibility: $ => 'pub',
+
     path: $ => prec.left(sepBy1('.', $.ident)),
 
-    ident: $ => /(i?)[a-z_][a-z0-9_]*/,
+    ident: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
 
     comment: $ => seq('//', /.*/),
   }
