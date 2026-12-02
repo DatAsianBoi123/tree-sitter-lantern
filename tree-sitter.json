@@ -1,0 +1,43 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "lantern",
+      "camelcase": "Lantern",
+      "title": "Lantern",
+      "scope": "source.la",
+      "file-types": [
+        "la"
+      ],
+      "highlights": ["queries/highlights.scm"],
+      "injection-regex": "^lantern$",
+      "class-name": "TreeSitterLantern"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "GPL-3.0",
+    "description": "Lantern grammer for tree-sitter",
+    "authors": [
+      {
+        "name": "DatAsianBoi123",
+        "email": "contact@datasiqn.com",
+        "url": "datasiqn.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/DatAsianBoi123/tree-sitter-lantern.git",
+      "funding": ""
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "java": false,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true,
+    "zig": false
+  }
+}
