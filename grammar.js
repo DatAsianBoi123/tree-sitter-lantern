@@ -324,6 +324,7 @@ export default grammar({
       $.ident,
       '(',
       sepBy(',', $._expr),
+      optional(','),
       ')',
     )),
 
