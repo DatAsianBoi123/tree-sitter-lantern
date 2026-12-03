@@ -28,17 +28,40 @@
 "," @punctuation.delimiter
 ";" @punctuation.delimiter
 
+"+" @operator
+"-" @operator
+"*" @operator
+"/" @operator
+"%" @operator
+
+"<" @operator
+"<=" @operator
+">" @operator
+">=" @operator
+"==" @operator
+"!=" @operator
+
+"!" @operator
+"&&" @operator
+"||" @operator
+
 "=" @operator
+"+=" @operator
+"-=" @operator
+"*=" @operator
+"/=" @operator
+"%=" @operator
 
 (type_path) @type
 
-(fun_name (ident) @function)
+(simple_fun_name (ident) @function)
+(associated_fun_name (ident) @function.method)
 (fun_args (ident) @variable.parameter)
 
 (item_using (path (ident) @module))
 (import_name) @variable
 (import_glob (ident) @type)
-(import_glob "*" @punctuation.delimiter)
+(import_glob "*" @function)
 (import_associated (ident) @function)
 
 (item_struct (ident) @type)
@@ -53,6 +76,26 @@
 
 (val_declaration (ident) @variable)
 
+(literal_string) @string
+(escape_sequence) @string.escape
+
+(literal_int) @number
+
+(literal_float) @number.float
+
+(literal_bool) @boolean
+
+(literal_none) @constant.builtin
+
 (expr_variable) @variable
+
+(expr_field (ident) @variable.member)
+
+(expr_fun_call (expr_variable) @function.call)
+
+(expr_method_call (ident) @function.method.call)
+
+(expr_struct (ident) @type)
+(expr_struct_field (ident) @variable.member)
 
 (comment) @comment

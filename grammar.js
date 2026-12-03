@@ -22,6 +22,7 @@ export default grammar({
     $._type,
     $._stmt,
     $._expr,
+    $._literal,
   ],
 
   rules: {
@@ -55,9 +56,18 @@ export default grammar({
     ),
 
     _expr: $ => choice(
-      $.expr_block,
+      $._literal,
       alias($.ident, $.expr_variable),
-      // TODO: expressions
+      $.expr_field,
+      $.expr_fun_call,
+      $.expr_method_call,
+      $.expr_struct,
+      $.expr_paren,
+      $.expr_block,
+      $.expr_array,
+      $.expr_index,
+      $.expr_binary,
+      $.expr_unary,
     ),
 
     item_fun: $ => seq(
@@ -68,7 +78,7 @@ export default grammar({
     ),
 
     fun_sig: $ => seq(
-      $.fun_name,
+      $._fun_name,
       $.fun_args,
       optional(seq('->', $._type)),
     ),
@@ -80,16 +90,23 @@ export default grammar({
       ')',
     ),
 
-    fun_name: $ => seq(
-      field('base', optional(seq(
+    _fun_name: $ => choice(
+      $.simple_fun_name,
+      $.associated_fun_name,
+    ),
+
+    associated_fun_name: $ => seq(
+      field('base', seq(
         choice(
           seq('(', $._type, ')'),
           $._type,
         ),
         '.',
-      ))),
+      )),
       $.ident,
     ),
+
+    simple_fun_name: $ => $.ident,
 
     item_using: $ => seq(
       'using',
@@ -251,10 +268,134 @@ export default grammar({
       ';',
     ),
 
+    _literal: $ => choice(
+      $.literal_string,
+      $.literal_int,
+      $.literal_float,
+      $.literal_bool,
+      alias('none', $.literal_none),
+    ),
+
+    literal_string: $ => seq(
+      '"',
+      repeat($._string_char),
+      '"',
+    ),
+
+    _string_char: $ => choice(
+      $.escape_sequence,
+      /[^"\\]/,
+    ),
+
+    escape_sequence: $ => choice(
+      '\\n',
+      '\\r',
+      '\\t',
+      '\\\\',
+      '\\"',
+    ),
+
+    literal_int: $ => $.numeric,
+
+    literal_float: $ => token(seq(/[0-9]+/, '.', /[0-9]+/)),
+
+    literal_bool: $ => choice(
+      'true',
+      'false',
+    ),
+
+    expr_field: $ => prec(9, seq(
+      $._expr,
+      '.',
+      $.ident,
+    )),
+
+    expr_fun_call: $ => seq(
+      $._expr,
+      '(',
+      sepBy(',', $._expr),
+      optional(','),
+      ')',
+    ),
+
+    expr_method_call: $ => prec(10, seq(
+      $._expr,
+      '.',
+      $.ident,
+      '(',
+      sepBy(',', $._expr),
+      ')',
+    )),
+
+    expr_struct: $ => seq(
+      $.ident,
+      '{',
+      sepBy(',', $.expr_struct_field),
+      optional(','),
+      '}',
+    ),
+
+    expr_struct_field: $ => seq(
+      $.ident,
+      ':',
+      $._expr,
+    ),
+
+    expr_paren: $ => seq(
+      '(',
+      $._expr,
+      ')',
+    ),
+
     expr_block: $ => seq(
       '{',
       repeat($._stmt),
       '}',
+    ),
+
+    expr_array: $ => seq(
+      '[',
+      sepBy(',', $._expr),
+      optional(','),
+      ']',
+      optional(seq(
+        ':',
+        $._type,
+      )),
+    ),
+
+    expr_index: $ => seq(
+      $._expr,
+      '[',
+      $._expr,
+      ']',
+    ),
+
+    expr_binary: $ => choice(
+      prec.left(6, seq($._expr, '*', $._expr)),
+      prec.left(6, seq($._expr, '/', $._expr)),
+      prec.left(6, seq($._expr, '%', $._expr)),
+      prec.left(5, seq($._expr, '+', $._expr)),
+      prec.left(5, seq($._expr, '-', $._expr)),
+      prec.left(4, seq($._expr, '<', $._expr)),
+      prec.left(4, seq($._expr, '<=', $._expr)),
+      prec.left(4, seq($._expr, '>', $._expr)),
+      prec.left(4, seq($._expr, '>=', $._expr)),
+      prec.left(4, seq($._expr, '==', $._expr)),
+      prec.left(4, seq($._expr, '!=', $._expr)),
+      prec.left(3, seq($._expr, '&&', $._expr)),
+      prec.left(2, seq($._expr, '||', $._expr)),
+      prec.left(1, seq($._expr, '=', $._expr)),
+      prec.left(1, seq($._expr, '+=', $._expr)),
+      prec.left(1, seq($._expr, '-=', $._expr)),
+      prec.left(1, seq($._expr, '*=', $._expr)),
+      prec.left(1, seq($._expr, '/=', $._expr)),
+      prec.left(1, seq($._expr, '%=', $._expr)),
+    ),
+
+    expr_unary: $ => choice(
+      prec(7, seq('-', $._expr)),
+      prec(7, seq('!', $._expr)),
     ),
 
     _type: $ => choice(
@@ -281,6 +422,8 @@ export default grammar({
     path: $ => prec.left(sepBy1('.', $.ident)),
 
     ident: $ => /[a-zA-Z_][a-zA-Z0-9_]*/,
+
+    numeric: $ => /[0-9]+/,
 
     comment: $ => seq('//', /.*/),
   }
