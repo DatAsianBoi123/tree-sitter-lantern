@@ -380,12 +380,12 @@ export default grammar({
       prec.left(4, seq($._expr, '!=', $._expr)),
       prec.left(3, seq($._expr, '&&', $._expr)),
       prec.left(2, seq($._expr, '||', $._expr)),
-      prec.left(1, seq($._expr, '=', $._expr)),
-      prec.left(1, seq($._expr, '+=', $._expr)),
-      prec.left(1, seq($._expr, '-=', $._expr)),
-      prec.left(1, seq($._expr, '*=', $._expr)),
-      prec.left(1, seq($._expr, '/=', $._expr)),
-      prec.left(1, seq($._expr, '%=', $._expr)),
+      prec.right(1, seq($._expr, '=', $._expr)),
+      prec.right(1, seq($._expr, '+=', $._expr)),
+      prec.right(1, seq($._expr, '-=', $._expr)),
+      prec.right(1, seq($._expr, '*=', $._expr)),
+      prec.right(1, seq($._expr, '/=', $._expr)),
+      prec.right(1, seq($._expr, '%=', $._expr)),
     ),
 
     expr_unary: $ => choice(
