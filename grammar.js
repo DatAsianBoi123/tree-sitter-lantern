@@ -310,10 +310,10 @@ export default grammar({
       $.ident,
     )),
 
-    expr_fun_call: $ => seq(
+    expr_fun_call: $ => prec(8, seq(
       $._expr,
       $.args,
-    ),
+    )),
 
     expr_method_call: $ => prec(10, seq(
       $._expr,

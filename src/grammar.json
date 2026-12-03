@@ -1220,17 +1220,21 @@
       }
     },
     "expr_fun_call": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_expr"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "args"
-        }
-      ]
+      "type": "PREC",
+      "value": 8,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "_expr"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "args"
+          }
+        ]
+      }
     },
     "expr_method_call": {
       "type": "PREC",
