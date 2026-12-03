@@ -197,6 +197,21 @@
     }
   },
   {
+    "type": "args",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "associated_fun_name",
     "named": true,
     "fields": {
@@ -364,6 +379,10 @@
         {
           "type": "_expr",
           "named": true
+        },
+        {
+          "type": "args",
+          "named": true
         }
       ]
     }
@@ -393,6 +412,10 @@
       "types": [
         {
           "type": "_expr",
+          "named": true
+        },
+        {
+          "type": "args",
           "named": true
         },
         {

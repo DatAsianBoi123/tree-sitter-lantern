@@ -312,20 +312,14 @@ export default grammar({
 
     expr_fun_call: $ => seq(
       $._expr,
-      '(',
-      sepBy(',', $._expr),
-      optional(','),
-      ')',
+      $.args,
     ),
 
     expr_method_call: $ => prec(10, seq(
       $._expr,
       '.',
       $.ident,
-      '(',
-      sepBy(',', $._expr),
-      optional(','),
-      ')',
+      $.args,
     )),
 
     expr_struct: $ => seq(
@@ -397,6 +391,12 @@ export default grammar({
     expr_unary: $ => choice(
       prec(7, seq('-', $._expr)),
       prec(7, seq('!', $._expr)),
+    ),
+
+    args: $ => seq(
+      '(',
+      sepBy(',', $._expr),
+      ')',
     ),
 
     _type: $ => choice(
