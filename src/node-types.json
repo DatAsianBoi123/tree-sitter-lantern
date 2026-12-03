@@ -32,6 +32,10 @@
         "named": true
       },
       {
+        "type": "expr_lambda",
+        "named": true
+      },
+      {
         "type": "expr_method_call",
         "named": true
       },
@@ -397,6 +401,29 @@
       "types": [
         {
           "type": "_expr",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "expr_lambda",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "_type",
+          "named": true
+        },
+        {
+          "type": "expr_block",
+          "named": true
+        },
+        {
+          "type": "lambda_param",
           "named": true
         }
       ]
@@ -1249,6 +1276,10 @@
     "named": true
   },
   {
+    "type": "lambda_param",
+    "named": true
+  },
+  {
     "type": "literal_float",
     "named": true
   },
@@ -1306,6 +1337,10 @@
   },
   {
     "type": "{",
+    "named": false
+  },
+  {
+    "type": "|",
     "named": false
   },
   {

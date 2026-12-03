@@ -66,6 +66,7 @@ export default grammar({
       $.expr_block,
       $.expr_array,
       $.expr_index,
+      $.expr_lambda,
       $.expr_binary,
       $.expr_unary,
     ),
@@ -364,6 +365,19 @@ export default grammar({
       '[',
       $._expr,
       ']',
+    ),
+
+    expr_lambda: $ => seq(
+      '|',
+      optional($._lambda_params),
+      '|',
+      optional(seq('->', $._type)),
+      $.expr_block,
+    ),
+
+    _lambda_params: $ => seq(
+      sepBy1(',', seq(alias($.ident, $.lambda_param), ':', $._type)),
+      optional(','),
     ),
 
     expr_binary: $ => choice(

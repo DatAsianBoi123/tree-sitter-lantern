@@ -98,4 +98,7 @@
 (expr_struct (ident) @type)
 (expr_struct_field (ident) @variable.member)
 
+(lambda_param) @variable.parameter
+(expr_lambda "|") @punctuation.delimiter
+
 (comment) @comment
